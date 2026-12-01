@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@netlify/database": "^2.0.4",
     "@prisma/client": "^6.5.0",
     "jspdf": "^2.5.2",
     "lucide-react": "^0.475.0",

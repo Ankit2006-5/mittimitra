@@ -4,6 +4,7 @@ import { checkRateLimit } from "@/lib/rateLimit";
 import { clearSessionCookie, setSessionCookie } from "@/lib/auth";
 import { generateSimulatedReadings } from "@/lib/simulator";
 import { DISTRICT_COORDS } from "@/lib/weather";
+import { ensureSeeded } from "@/lib/ensureSeeded";
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for") || "local";
@@ -16,6 +17,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    await ensureSeeded();
     const body = await req.json();
     const action = body.action as string;
 

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getCropsConfig } from "@/lib/config";
 import { DISTRICT_COORDS } from "@/lib/weather";
 import { generateSimulatedReadings } from "@/lib/simulator";
+import { ensureSeeded } from "@/lib/ensureSeeded";
 
 export async function GET() {
   const user = await getSessionUser();
@@ -21,6 +22,7 @@ export async function GET() {
 }
 
 export async function PATCH(req: NextRequest) {
+  await ensureSeeded();
   const user = await getSessionUser();
   if (!user) {
     return NextResponse.json({ error: "Not signed in" }, { status: 401 });
