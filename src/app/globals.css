@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-page: #f5f2e8;
+  --bg-card: #ffffff;
+  --text-primary: #0f1f14;
+  --text-secondary: #374a3d;
+  --border-strong: #d6d3c4;
+}
+
+.dark {
+  --bg-page: #08120b;
+  --bg-card: #102016;
+  --text-primary: #f3f7f4;
+  --text-secondary: #c2d4c8;
+  --border-strong: #23402d;
+}
+
+html {
+  font-size: 18px;
+}
+
+body {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(21, 128, 61, 0.11) 0%, transparent 42%),
+    radial-gradient(circle at 90% 10%, rgba(245, 158, 11, 0.11) 0%, transparent 38%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  font-family: var(--font-sans), "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+  line-height: 1.45;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 90% 15%, rgba(245, 158, 11, 0.08) 0%, transparent 40%);
+}
+
+.surface-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 10px 28px -10px rgba(15, 31, 20, 0.12), 0 2px 6px -2px rgba(15, 31, 20, 0.05);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #15803d;
+  outline-offset: 2px;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

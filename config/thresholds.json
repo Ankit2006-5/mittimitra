@@ -1,0 +1,109 @@
+{
+  "note": "Default ICAR / Soil Health Card baseline thresholds. All values are editable by agri-experts and should be verified for local soil conditions with your nearest Krishi Vigyan Kendra (KVK).",
+  "nutrients": {
+    "N": {
+      "unit": "kg/ha",
+      "lowMax": 281,
+      "mediumMax": 560,
+      "excessMin": 700,
+      "checkIntervalDays": 1,
+      "checkLabelEn": "Check daily",
+      "checkLabelHi": "रोज़ जांचें"
+    },
+    "P": {
+      "unit": "kg/ha",
+      "lowMax": 10,
+      "mediumMax": 25,
+      "excessMin": 50,
+      "checkIntervalDays": 7,
+      "checkLabelEn": "Check weekly",
+      "checkLabelHi": "हफ्ते में एक बार जांचें"
+    },
+    "K": {
+      "unit": "kg/ha",
+      "lowMax": 108,
+      "mediumMax": 280,
+      "excessMin": 420,
+      "checkIntervalDays": 3,
+      "checkLabelEn": "Check every 3-4 days",
+      "checkLabelHi": "हर 3-4 दिन में जांचें"
+    }
+  },
+  "environment": {
+    "pH": {
+      "acidicMax": 5.9,
+      "optimalMax": 7.5,
+      "alkalineMin": 7.6
+    },
+    "moisture": {
+      "unit": "%",
+      "lowMax": 25,
+      "optimalMax": 65,
+      "highMin": 66
+    },
+    "temperature": {
+      "unit": "°C",
+      "lowMax": 14,
+      "optimalMax": 32,
+      "highMin": 33
+    }
+  },
+  "fertilizers": {
+    "urea": {
+      "nameEn": "Urea (46% N)",
+      "nameHi": "यूरिया (46% नाइट्रोजन)",
+      "bagKg": 45,
+      "pricePerBagInr": 266,
+      "nPct": 0.46,
+      "pPct": 0,
+      "kPct": 0
+    },
+    "dap": {
+      "nameEn": "DAP (18% N, 46% P)",
+      "nameHi": "डी.ए.पी. (18% N, 46% P)",
+      "bagKg": 50,
+      "pricePerBagInr": 1350,
+      "nPct": 0.18,
+      "pPct": 0.46,
+      "kPct": 0
+    },
+    "ssp": {
+      "nameEn": "SSP (16% P)",
+      "nameHi": "एस.एस.पी. (16% फॉस्फोरस)",
+      "bagKg": 50,
+      "pricePerBagInr": 480,
+      "nPct": 0,
+      "pPct": 0.16,
+      "kPct": 0
+    },
+    "mop": {
+      "nameEn": "MOP / Potash (60% K)",
+      "nameHi": "पोटाश / एम.ओ.पी. (60% K)",
+      "bagKg": 50,
+      "pricePerBagInr": 1650,
+      "nPct": 0,
+      "pPct": 0,
+      "kPct": 0.6
+    }
+  },
+  "organics": {
+    "vermicompost": {
+      "nameEn": "Vermicompost",
+      "nameHi": "केंचुआ खाद (वर्मीकम्पोस्ट)",
+      "kgPerAcre": 400,
+      "costPerAcreInr": 2000
+    },
+    "farmyardManure": {
+      "nameEn": "Well-rotted Farmyard Compost",
+      "nameHi": "सड़ी गोबर खाद",
+      "kgPerAcre": 1500,
+      "costPerAcreInr": 1200
+    },
+    "greenManure": {
+      "nameEn": "Dhaincha / Moong Green Manure",
+      "nameHi": "हरी खाद (ढैंचा / मूंग)",
+      "kgPerAcre": 15,
+      "costPerAcreInr": 650
+    }
+  }
+}

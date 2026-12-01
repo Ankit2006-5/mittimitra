@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String    @id @default(cuid())
+  phone       String?   @unique
+  name        String    @default("Kisan")
+  language    String    @default("hi")
+  state       String    @default("Rajasthan")
+  district    String    @default("Jaipur")
+  isGuest     Boolean   @default(false)
+  onboarded   Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  fields      Field[]
+  alerts      Alert[]
+  feedbacks   Feedback[]
+}
+
+model Crop {
+  id                   String   @id
+  nameEn               String
+  nameHi               String
+  icon                 String   @default("🌱")
+  season               String
+  targetN              Float
+  targetP              Float
+  targetK              Float
+  optimalPhMin         Float
+  optimalPhMax         Float
+  optimalMoistureMin   Float
+  optimalMoistureMax   Float
+  optimalTempMin       Float
+  optimalTempMax       Float
+  doseNPerAcre         Float
+  dosePPerAcre         Float
+  doseKPerAcre         Float
+  baselineYieldKgAcre  Float
+  cropPricePerKgInr    Float
+  fields               Field[]
+}
+
+model Field {
+  id              String           @id @default(cuid())
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  cropId          String
+  crop            Crop             @relation(fields: [cropId], references: [id])
+  cropStage       String           @default("vegetative")
+  areaAcres       Float            @default(2.0)
+  latitude        Float            @default(26.9124)
+  longitude       Float            @default(75.7873)
+  usualUreaKgAcre Float            @default(65)
+  usualDapKgAcre  Float            @default(35)
+  usualMopKgAcre  Float            @default(20)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  readings        Reading[]
+  recommendations Recommendation[]
+  alerts          Alert[]
+  devices         Device[]
+}
+
+model Reading {
+  id           String   @id @default(cuid())
+  fieldId      String
+  field        Field    @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  nitrogen     Float
+  phosphorus   Float
+  potassium    Float
+  ph           Float    @default(6.8)
+  moisture     Float    @default(45)
+  temperature  Float    @default(26)
+  source       String   @default("simulated")
+  anomalyFlag  Boolean  @default(false)
+  anomalyNote  String?
+  recordedAt   DateTime @default(now())
+
+  @@index([fieldId, recordedAt])
+}
+
+model Recommendation {
+  id             String     @id @default(cuid())
+  fieldId        String
+  field          Field      @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  cropId         String
+  cropStage      String
+  ureaKgPerAcre  Float
+  dapKgPerAcre   Float
+  mopKgPerAcre   Float
+  sspKgPerAcre   Float      @default(0)
+  moneySavedInr  Float      @default(0)
+  yieldGainPct   Float      @default(0)
+  summaryEn      String
+  summaryHi      String
+  detailsJson    String
+  createdAt      DateTime   @default(now())
+  feedbacks      Feedback[]
+
+  @@index([fieldId, createdAt])
+}
+
+model Alert {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fieldId    String?
+  field      Field?   @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  type       String
+  severity   String   @default("warning")
+  titleEn    String
+  titleHi    String
+  messageEn  String
+  messageHi  String
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model Feedback {
+  id               String          @id @default(cuid())
+  userId           String
+  user             User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recommendationId String?
+  recommendation   Recommendation? @relation(fields: [recommendationId], references: [id], onDelete: SetNull)
+  rating           Int
+  workedLater      Boolean?
+  comment          String?
+  createdAt        DateTime        @default(now())
+}
+
+model Device {
+  id         String   @id @default(cuid())
+  fieldId    String
+  field      Field    @relation(fields: [fieldId], references: [id], onDelete: Cascade)
+  name       String   @default("ESP32-RS485-NPK")
+  apiKey     String   @unique
+  isActive   Boolean  @default(true)
+  lastSeenAt DateTime?
+  createdAt  DateTime @default(now())
+}
