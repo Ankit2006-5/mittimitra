@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { Check, MapPin, Phone, Sprout, UserCheck } from "lucide-react";
+import { Check, Globe, MapPin, Phone, Sprout, UserCheck } from "lucide-react";
 import { useApp } from "./AppProvider";
 import { SpeakButton } from "./VoiceControls";
+import { LanguagePickerModal } from "./LanguagePickerModal";
 
 export function AuthScreen() {
   const { language, dict, refreshUser, setLanguage } = useApp();
+  const [langModalOpen, setLangModalOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [otp, setOtp] = useState("");
@@ -149,6 +151,21 @@ export function AuthScreen() {
             🇬🇧 English
           </button>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setLangModalOpen(true)}
+          className="mt-2.5 flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border-2 border-emerald-700/40 bg-emerald-50/70 px-4 text-base font-extrabold text-emerald-950 transition hover:bg-emerald-100 dark:border-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-200"
+        >
+          <Globe className="h-5 w-5" />
+          <span>
+            {language === "en"
+              ? "All 22 Indian Languages (ਪੰਜਾਬੀ, தமிழ், मराठी...)"
+              : "भारत की सभी 22 भाषाएं चुनें (ਪੰਜਾਬੀ, தமிழ், मराठी...)"}
+          </span>
+        </button>
+
+        <LanguagePickerModal open={langModalOpen} onClose={() => setLangModalOpen(false)} />
 
         {/* One-tap Demo Farmer & Guest */}
         <div className="mt-5 space-y-3">

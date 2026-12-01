@@ -6,6 +6,7 @@ import { getCropsConfig, getThresholds } from "@/lib/config";
 import { generateRecommendation } from "@/lib/recommender";
 import { getWeatherAdvisory } from "@/lib/weather";
 import { callGemini, hasGeminiKey } from "@/lib/gemini";
+import { getLanguageInfo } from "@/i18n";
 import type { CropStage } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
@@ -25,7 +26,9 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     const question = String(body.question || "").trim().slice(0, 500);
-    const lang = body.language === "en" ? "en" : "hi";
+    const langCode = typeof body.language === "string" ? body.language : "hi";
+    const langInfo = getLanguageInfo(langCode);
+    const lang = langCode === "en" ? "en" : "hi";
     const fieldId = String(body.fieldId || user.fields[0]?.id || "");
 
     if (!question) {
@@ -104,7 +107,7 @@ export async function POST(req: NextRequest) {
 
     if (hasGeminiKey()) {
       const systemInstruction = `You are "Kisan Sahayak", a friendly Indian agricultural soil assistant for low-literacy farmers.
-Reply ONLY in ${lang === "hi" ? "simple conversational Hindi (Devanagari)" : "simple plain English"} in 3-4 short sentences.
+Reply ONLY in ${langInfo.englishName} (${langInfo.label}) using simple, everyday words in 3-4 short sentences.
 RULES:
 1. ALWAYS cite the farmer's exact soil numbers from the JSON context (e.g., "Because your Nitrogen is ${reading.nitrogen} kg/ha, which is ${rec.statuses.N}...").
 2. NEVER invent fertilizer quantities — ONLY use the exact numbers from ruleEngineDosesPerAcre (${rec.perAcre.ureaKg} kg Urea/acre, ${rec.perAcre.dapKg} kg DAP/acre, ${rec.perAcre.mopKg} kg Potash/acre).

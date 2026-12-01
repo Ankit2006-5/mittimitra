@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { callGemini, hasGeminiKey } from "@/lib/gemini";
+import { getLanguageInfo } from "@/i18n";
 
 export async function POST(req: NextRequest) {
   try {
@@ -7,13 +8,12 @@ export async function POST(req: NextRequest) {
     const topic = String(body.topic || "N");
     const value = Number(body.value ?? 0);
     const status = String(body.status || "medium");
-    const lang = body.language === "en" ? "en" : "hi";
+    const langCode = typeof body.language === "string" ? body.language : "hi";
+    const langInfo = getLanguageInfo(langCode);
+    const lang = langCode === "en" ? "en" : "hi";
 
     if (hasGeminiKey()) {
-      const prompt =
-        lang === "hi"
-          ? `Explain in 2 very simple Hindi sentences for a farmer why soil ${topic} = ${value} (status: ${status}) matters and how often to check it.`
-          : `Explain in 2 very simple English sentences for a farmer why soil ${topic} = ${value} (status: ${status}) matters and how often to check it.`;
+      const prompt = `Explain in 2 very simple sentences in ${langInfo.englishName} (${langInfo.label}) for a farmer why soil ${topic} = ${value} (status: ${status}) matters and how often to check it.`;
       const text = await callGemini({ prompt, cacheTtlMs: 30 * 60 * 1000 });
       if (text) {
         return NextResponse.json({ explanation: text, mode: "gemini" });

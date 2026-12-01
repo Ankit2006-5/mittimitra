@@ -1,13 +1,17 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Languages, Moon, Sun, WifiOff, RefreshCw } from "lucide-react";
+import { getLanguageInfo } from "@/i18n";
 import { useApp } from "./AppProvider";
+import { LanguagePickerModal } from "./LanguagePickerModal";
 
 export function TopBar() {
-  const { language, dict, toggleLanguage, theme, toggleTheme, isOnline, pendingSyncCount } =
+  const { language, dict, theme, toggleTheme, isOnline, pendingSyncCount } =
     useApp();
+  const [langModalOpen, setLangModalOpen] = useState(false);
+  const currentLang = getLanguageInfo(language);
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-emerald-900/15 bg-white/90 shadow-sm backdrop-blur-md dark:border-emerald-800/60 dark:bg-[#0d1911]/90">
@@ -61,12 +65,12 @@ export function TopBar() {
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
-            onClick={toggleLanguage}
-            aria-label={language === "hi" ? "Switch to English" : "हिन्दी में बदलें"}
-            className="inline-flex min-h-[56px] items-center gap-1.5 rounded-2xl border-2 border-emerald-700/80 bg-emerald-50 px-3 py-2 text-sm font-extrabold text-emerald-950 shadow-sm transition hover:bg-emerald-100 active:scale-95 dark:border-emerald-500 dark:bg-emerald-950 dark:text-emerald-100 sm:px-4 sm:text-base"
+            onClick={() => setLangModalOpen(true)}
+            aria-label="Choose Language (22 Indian Languages + English)"
+            className="inline-flex min-h-[56px] max-w-[140px] items-center gap-1.5 rounded-2xl border-2 border-emerald-700/80 bg-emerald-50 px-3 py-2 text-sm font-extrabold text-emerald-950 shadow-sm transition hover:bg-emerald-100 active:scale-95 dark:border-emerald-500 dark:bg-emerald-950 dark:text-emerald-100 sm:max-w-[190px] sm:px-4 sm:text-base"
           >
             <Languages className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
-            <span>{dict.common.switchLang}</span>
+            <span className="truncate">{currentLang.label}</span>
           </button>
 
           <button
@@ -79,6 +83,7 @@ export function TopBar() {
           </button>
         </div>
       </div>
+      <LanguagePickerModal open={langModalOpen} onClose={() => setLangModalOpen(false)} />
     </header>
   );
 }

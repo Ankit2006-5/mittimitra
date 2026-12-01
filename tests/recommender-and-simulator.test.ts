@@ -5,6 +5,7 @@ import { generateSimulatedReadings } from "../src/lib/simulator";
 import { generateRecommendation } from "../src/lib/recommender";
 import { detectSensorAnomaly } from "../src/lib/anomaly";
 import { forecastNPK } from "../src/lib/forecast";
+import { getDictionary, getSpeechLocale, SUPPORTED_LANGUAGES } from "../src/i18n";
 import type { CropConfig, ThresholdsConfig } from "../src/lib/types";
 
 const thresholds = JSON.parse(
@@ -153,5 +154,20 @@ describe("Sensor Anomaly Detection & 7-Day Forecast", () => {
     const nForecast = forecasts.find((f) => f.nutrient === "N")!;
     expect(nForecast.points).toHaveLength(7);
     expect(nForecast.daysUntilLow).not.toBeNull();
+  });
+});
+
+describe("22 Scheduled Indian Languages + English i18n", () => {
+  it("supports all 22 Indian Scheduled Languages plus English with valid dictionaries", () => {
+    const indian = SUPPORTED_LANGUAGES.filter((l) => l.scheduledIndian);
+    expect(indian).toHaveLength(22);
+    expect(SUPPORTED_LANGUAGES).toHaveLength(23);
+
+    for (const lang of SUPPORTED_LANGUAGES) {
+      const dict = getDictionary(lang.code);
+      expect(dict.appName.length).toBeGreaterThan(0);
+      expect(dict.nav.mySoil.length).toBeGreaterThan(0);
+      expect(getSpeechLocale(lang.code)).toMatch(/^[a-z]{2}-[A-Z]{2}$/);
+    }
   });
 });

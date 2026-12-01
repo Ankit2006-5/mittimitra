@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { getDictionary, type Dictionary } from "@/i18n";
+import { getDictionary, isSupportedLanguage, type Dictionary } from "@/i18n";
 import { flushOfflineQueue, getOfflineQueue } from "@/lib/offlineQueue";
 import type { CropConfig } from "@/lib/types";
 
@@ -43,7 +43,7 @@ interface AppContextValue {
   crops: CropConfig[];
   districts: string[];
   loading: boolean;
-  language: "hi" | "en";
+  language: string;
   dict: Dictionary;
   theme: "light" | "dark";
   isOnline: boolean;
@@ -51,7 +51,7 @@ interface AppContextValue {
   activeFieldId: string;
   setActiveFieldId: (id: string) => void;
   toggleLanguage: () => Promise<void>;
-  setLanguage: (lang: "hi" | "en") => Promise<void>;
+  setLanguage: (lang: string) => Promise<void>;
   toggleTheme: () => void;
   refreshUser: () => Promise<void>;
   refreshSyncCount: () => void;
@@ -64,7 +64,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [crops, setCrops] = useState<CropConfig[]>([]);
   const [districts, setDistricts] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  const [language, setLangState] = useState<"hi" | "en">("hi");
+  const [language, setLangState] = useState<string>("hi");
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [isOnline, setIsOnline] = useState(true);
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
@@ -85,10 +85,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (data.user) {
         const storedLang = localStorage.getItem("mm_lang");
         const nextLang =
-          storedLang === "en" || storedLang === "hi"
+          storedLang && isSupportedLanguage(storedLang)
             ? storedLang
-            : data.user.language === "en"
-              ? "en"
+            : data.user.language && isSupportedLanguage(data.user.language)
+              ? data.user.language
               : "hi";
         setLangState(nextLang);
         if (data.user.fields?.length > 0) {
@@ -113,7 +113,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.classList.add("dark");
     }
     const savedLang = localStorage.getItem("mm_lang");
-    if (savedLang === "en" || savedLang === "hi") {
+    if (savedLang && isSupportedLanguage(savedLang)) {
       setLangState(savedLang);
     }
 
@@ -141,14 +141,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     };
   }, [refreshSyncCount, refreshUser]);
 
-  const setLanguage = async (lang: "hi" | "en") => {
-    setLangState(lang);
-    localStorage.setItem("mm_lang", lang);
+  const setLanguage = async (lang: string) => {
+    const safe = isSupportedLanguage(lang) ? lang : "hi";
+    setLangState(safe);
+    localStorage.setItem("mm_lang", safe);
     if (user && isOnline) {
       await fetch("/api/user", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language: lang }),
+        body: JSON.stringify({ language: safe }),
       }).catch(() => {});
     }
   };
